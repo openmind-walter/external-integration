@@ -65,7 +65,6 @@ export class UserBalanceService {
           sign: this.signatureService.getSignature({ userId: tripsyUserId, currency }, this.SECRET_KEY),
         },
       });
-
       return {
         ...balanceResponse.data,
         redirect_url: sessionAttributes['redirect-url'] ?? null,

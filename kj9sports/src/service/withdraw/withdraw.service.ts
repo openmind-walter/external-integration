@@ -26,16 +26,16 @@ export class WithdrawService {
   }
 
   async withdraw(payload: WithdrawPayload): Promise<any> {
-     return {
-        data: {
-          id: "", 
-          type: 'transaction',
-          attributes: {
-            currency: payload.currency,
-            amount: 0,
-          },
-        },
-      };
+    //  return {
+    //     data: {
+    //       id: "", 
+    //       type: 'transaction',
+    //       attributes: {
+    //         currency: payload.currency,
+    //         amount: 0,
+    //       },
+    //     },
+    //   };
    const externalTransactionId=this.generateTransactionId()
     try {
       const balanceResponse = await this.userBalanceService.getUserBalance(payload.userId,payload.currency,'false')
@@ -60,7 +60,7 @@ export class WithdrawService {
         },
       };
     }
-
+   
     const signatureParams = {
       userId: payload.userId,
       currency: payload.currency,

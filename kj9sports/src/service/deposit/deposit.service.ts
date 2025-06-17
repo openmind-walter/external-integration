@@ -28,6 +28,7 @@ export class DepositService {
   }
 
   async deposit(userId: string, payload: DepositPayload): Promise<any> {
+    payload.amount=payload.amount*100;
     const { currency, amount, externalTransactionId = this.generateTransactionId() } = payload;
     const signPayload = { userId, currency, amount, externalTransactionId };
     const sign = this.signatureService.getSignature(signPayload, this.secretKey);
