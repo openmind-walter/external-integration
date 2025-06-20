@@ -17,15 +17,15 @@ export class WithdrawController {
   @Post()
   async withdraw(
     @Query('userId') userId: string,
-    @Query('currency') currency: string,
+    @Query('sessionId') sessionId: string,
   ) {
-    if (!userId || !currency ) {
+    if (!userId || !sessionId ) {
       throw new HttpException('Missing required parameters', HttpStatus.BAD_REQUEST);
     }
 
     const payload:WithdrawPayload = {
       userId,
-      currency,
+      sessionId,
     };
 
     return this.withdrawService.withdraw(payload);

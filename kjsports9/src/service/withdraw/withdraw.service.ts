@@ -4,6 +4,7 @@ import axios, { AxiosInstance } from 'axios';
 import { WithdrawPayload } from 'src/shared/interface/withdraw-transaction.interface';
 import { SignatureService } from 'src/shared/service/signature.service';
 import { UserBalanceService } from '../user-balance/user-balance.service';
+import { UpdateVendorTransactionDto, UserBalanceResponseDto } from 'src/shared/interface/validation-payload.interface';
 
 
 
@@ -13,6 +14,7 @@ export class WithdrawService {
   private readonly SECRET_KEY: string;
   private readonly CLIENT_ID: string;
   private readonly axiosInstance: AxiosInstance;
+  private readonly API_SERVER_URL: string
 
   constructor(
     private readonly signatureService: SignatureService,
@@ -22,28 +24,20 @@ export class WithdrawService {
     this.BASE_URL = this.configService.getOrThrow<string>('BASE_URL');
     this.SECRET_KEY = this.configService.getOrThrow<string>('SECRET_KEY');
     this.CLIENT_ID = this.configService.getOrThrow<string>('CLIENT_ID');
+    this.API_SERVER_URL = this.configService.getOrThrow<string>('API_SERVER_URL');
     this.axiosInstance = axios.create();
   }
 
   async withdraw(payload: WithdrawPayload): Promise<any> {
-    //  return {
-    //     data: {
-    //       id: "", 
-    //       type: 'transaction',
-    //       attributes: {
-    //         currency: payload.currency,
-    //         amount: 0,
-    //       },
-    //     },
-    //   };
+   
    const externalTransactionId=this.generateTransactionId()
     try {
-      const balanceResponse = await this.userBalanceService.getUserBalance(payload.userId,payload.currency,'false')
+      const balanceResponse = await this.userBalanceService.getUserBalance(payload.userId,'PLAY','false')
 
       const balances = balanceResponse.data;
 
       const currencyBalance = balances.find(
-        (entry: any) => entry.attributes.currency === payload.currency,
+        (entry: any) => entry.attributes.currency === 'PLAY',
       );
 
       const availableAmount = currencyBalance?.attributes?.available ?? 0;
@@ -54,7 +48,7 @@ export class WithdrawService {
           id: "", 
           type: 'transaction',
           attributes: {
-            currency: payload.currency,
+            currency: 'PLAY',
             amount: 0,
           },
         },
@@ -63,7 +57,7 @@ export class WithdrawService {
    
     const signatureParams = {
       userId: payload.userId,
-      currency: payload.currency,
+      currency: 'PLAY',
       amount: availableAmount,
       externalTransactionId: externalTransactionId,
     };
@@ -72,11 +66,11 @@ export class WithdrawService {
     const url = `${this.BASE_URL}/v2/app/users/${payload.userId}/wallet/withdraw`;
 
    
-      const response = await this.axiosInstance.post(url, null, {
+      const withdrawResponse = await this.axiosInstance.post(url, null, {
         params: {
           clientId: this.CLIENT_ID,
           userId: payload.userId,
-          currency: payload.currency,
+          currency: 'PLAY',
           amount: availableAmount,
           externalTransactionId: externalTransactionId,
         },
@@ -84,12 +78,32 @@ export class WithdrawService {
           sign,
         },
       });
+      const withdrawResult= withdrawResponse.data.data
+      const amount = (withdrawResult.attributes['amount'])/100;
+      const updateUserBalanceRequest: UpdateVendorTransactionDto = {
+          USER_ID: payload.userId,
+          APPLICATION_USER_ID: payload.userId,
+          APPLICATION_NAME: 'kjsport9',
+          AMOUNT:amount ,
+          TRANSACTION_ID: withdrawResult.id,
+          CURRENCY: 'PLAY',
+          SESSION_ID: payload.sessionId,
+        };
+      const userBalanceUpdateUrl = `${this.API_SERVER_URL}/v1/api/kjsports9/update_balance`;
 
-      return response.data;
+      const userBalanceUpdateResponse = await axios.post(userBalanceUpdateUrl, updateUserBalanceRequest, {
+                          headers: { 'Content-Type': 'application/json' },
+                      });
+      
+      const userBalanceUpdateresult: UserBalanceResponseDto = userBalanceUpdateResponse.data
+      if(userBalanceUpdateresult.status!='ok'){
+        throw new HttpException("The balance withdraw is Not Updated",555);
+      }
+      return withdrawResponse.data;
     } catch (error: any) {
       console.error('Withdraw failed:', error.response?.data || error.message);
       if (error) {
-        throw new HttpException(error.response.data, error.response.status || 500);
+        throw new HttpException(error.response.data, error.response.status || 555);
       }
       throw new InternalServerErrorException('Failed to withdraw money');
     }

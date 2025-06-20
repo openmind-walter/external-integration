@@ -53,8 +53,6 @@ import { UserSessionService } from './service/create-user/create-user.service';
     MockGameHistoryService
   ],
 })
-export default class AppModule implements NestModule {
-	configure(consumer: MiddlewareConsumer) {
-		consumer.apply(AuthMiddleware).forRoutes({  path: '*', method: RequestMethod.ALL })
-	}
+export default class AppModule{
+	
 }

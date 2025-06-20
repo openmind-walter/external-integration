@@ -9,6 +9,6 @@ export interface WithdrawTransaction {
 
   export interface WithdrawPayload {
     userId: string;
-    currency: string;
+    sessionId: string;
    
   }

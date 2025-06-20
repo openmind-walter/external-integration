@@ -48,65 +48,24 @@ export class UserBalanceService {
   const signatureParams = { userId, currency };
   const signature = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
   const url = `${this.BASE_URL}/v2/app/users/${userId}/balance`;
-
-  if (isFirstLogin==='true') {
-    this.logger.log(`First login detected for user ${userId}. Creating session before balance fetch...`);
-
     try {
-      const userResponse = await this.userSessionService.createUserSession(userId);
-      const sessionAttributes = userResponse?.data.attributes ?? {};
-      const tripsyUserId = sessionAttributes['user_id'] || userId;
-
-      const balanceResponse = await axios.get<GetBalanceResponse>(`${this.BASE_URL}/v2/app/users/${tripsyUserId}/balance`, {
+      const balanceResponse = await axios.get<GetBalanceResponse>(url, {
         params: {
-          userId: tripsyUserId,
-          currency,
+          ...signatureParams,
           clientId: this.CLIENT_ID,
-          sign: this.signatureService.getSignature({ userId: tripsyUserId, currency }, this.SECRET_KEY),
+          sign: signature,
         },
       });
-      return {
-        ...balanceResponse.data,
-        redirect_url: sessionAttributes['redirect-url'] ?? null,
-        user_id: userId,
-        session_id: sessionAttributes['session-id'] ?? null,
-        auth: sessionAttributes['auth'] ?? null,
-        application_user_id: sessionAttributes['user-id'] ?? null,
-      };
-    } catch (err) {
-      this.logger.error(`First login session creation or balance fetch failed for user ${userId}`, err);
+
+      return balanceResponse.data
+       
+    } catch (error) {
+      this.logger.error(`Balance fetch failed for user ${userId}`, error);
       throw new HttpException(
-        err?.response?.data || 'First login balance fetch failed',
-        err?.response?.status || 500
+        error?.response?.data || 'Balance fetch failed',
+        error?.response?.status || 500
       );
     }
   }
-
-  // Case 2: Not first login — return balance + empty session structure
-  try {
-    const balanceResponse = await axios.get<GetBalanceResponse>(url, {
-      params: {
-        ...signatureParams,
-        clientId: this.CLIENT_ID,
-        sign: signature,
-      },
-    });
-
-    return {
-      ...balanceResponse.data,
-      redirect_url: null,
-      user_id: userId,
-      session_id: null,
-      auth: null,
-      application_user_id: null,
-    };
-  } catch (error) {
-    this.logger.error(`Balance fetch failed for user ${userId}`, error);
-    throw new HttpException(
-      error?.response?.data || 'Balance fetch failed',
-      error?.response?.status || 500
-    );
-  }
-}
 
 }
