@@ -6,6 +6,7 @@ import { SignatureService } from 'src/shared/service/signature.service';
 import { UpdateVendorTransactionDto, UserBalanceResponseDto } from 'src/shared/interface/validation-payload.interface';
 import { ValidationPayload } from 'src/shared/interface/validation-payload.interface';
 import { DepositService } from '../deposit/deposit.service';
+import { UserBalanceService } from '../user-balance/user-balance.service';
 
 
 @Injectable()
@@ -18,7 +19,8 @@ export class UserSessionService {
   constructor(
     private readonly configService: ConfigService,
     private readonly signatureService: SignatureService,
-    private readonly depositeService: DepositService
+    private readonly depositeService: DepositService,
+    private readonly userBalanceService:UserBalanceService
   ) {
     this.BASE_URL = this.configService.getOrThrow<string>('BASE_URL');
     this.CLIENT_ID = this.configService.getOrThrow<string>('CLIENT_ID');
@@ -69,6 +71,27 @@ export class UserSessionService {
         amount: UserBalanceResponseResult.result[0].USER_BALANCE,
         currency: 'PLAY'
       } 
+
+      if(UserBalanceResponseResult.result[0].USER_BALANCE==0){
+         const tripsyBalance = await this.userBalanceService.getUserBalance(UserBalanceResponseResult.result[0].USERID, 'PLAY');
+
+          const currencyBalance = tripsyBalance.data.find(
+            (entry: any) => entry.attributes.currency === 'PLAY',
+          );
+
+          const availableAmount = currencyBalance?.attributes?.available ?? 0;
+          if (availableAmount > 0) {
+               return {
+                  redirect_url: sessionData['redirect-url'] ?? null,
+                  user_id: UserBalanceResponseResult.result[0].USERID,
+                  session_id: sessionData['session-id'] ?? null,
+                  auth: sessionData['auth'] ?? null,
+                  application_user_id: sessionData['user-id'] ?? null,
+              };
+          }
+
+      }
+
       const depositResponse= await this.depositeService.deposit(UserBalanceResponseResult.result[0].USERID,depositRequest)
       const depositResult=  depositResponse.data;
       console.log("user deposit response", JSON.stringify(depositResponse.data))

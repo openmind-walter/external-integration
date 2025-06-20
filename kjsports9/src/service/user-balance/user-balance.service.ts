@@ -32,7 +32,6 @@ export class UserBalanceService {
   constructor(
     private readonly signatureService: SignatureService,
     private readonly configService: ConfigService,
-    private readonly userSessionService: UserSessionService,
   ) {
     this.BASE_URL = this.configService.getOrThrow<string>('BASE_URL');
     this.SECRET_KEY = this.configService.getOrThrow<string>('SECRET_KEY');
@@ -43,7 +42,7 @@ export class UserBalanceService {
  async getUserBalance(
   userId: string,
   currency: string,
-  isFirstLogin: string
+
 ): Promise<GetBalanceResponse> {
   const signatureParams = { userId, currency };
   const signature = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);

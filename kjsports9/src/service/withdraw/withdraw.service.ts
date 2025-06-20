@@ -32,7 +32,7 @@ export class WithdrawService {
    
    const externalTransactionId=this.generateTransactionId()
     try {
-      const balanceResponse = await this.userBalanceService.getUserBalance(payload.userId,'PLAY','false')
+      const balanceResponse = await this.userBalanceService.getUserBalance(payload.userId,'PLAY')
 
       const balances = balanceResponse.data;
 

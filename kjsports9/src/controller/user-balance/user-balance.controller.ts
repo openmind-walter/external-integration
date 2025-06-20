@@ -8,7 +8,6 @@ export class UserBalanceController {
   @Get()
   async getBalance(
     @Query('userId') userId: string,
-    @Query('is-first-login') isFirstLogin: string, 
     @Query('currency') currency?: string
   
   ): Promise<any> {
@@ -18,7 +17,7 @@ export class UserBalanceController {
     if(!currency){
       currency="PLAY"
     }
-    const balance = await this.userBalanceService.getUserBalance(userId, currency, isFirstLogin);
+    const balance = await this.userBalanceService.getUserBalance(userId, currency);
     return balance;
   }
 }
