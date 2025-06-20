@@ -1,6 +1,8 @@
 export interface ValidationPayload {
   USERNAME: string,
-  PASSWORD: string
+  PASSWORD: string,
+  COUNTRY_CODE: string,
+  DOMAIN_NAME: string
 }
 
 export interface UserBalanceResult {
