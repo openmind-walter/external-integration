@@ -9,18 +9,6 @@ import axios from 'axios';
 import { SignatureService } from 'src/shared/service/signature.service';
 import { UserSessionService } from '../create-user/create-user.service';
 
-interface GetBalanceResponse {
-  balance: number;
-  currency: string;
-  redirect_url?: string | null;
-  user_id?: string | null;
-  session_id?: string | null;
-  auth?: string | null;
-  application_user_id?: string | null;
-  [key: string]: any;
-}
-
-
 @Injectable()
 export class UserBalanceService {
   private readonly BASE_URL: string;

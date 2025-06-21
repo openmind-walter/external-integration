@@ -2,15 +2,6 @@ import { Injectable, InternalServerErrorException, BadRequestException, HttpExce
 import { ConfigService } from '@nestjs/config';
 import { SignatureService } from 'src/shared/service/signature.service';
 import axios from 'axios';
-import { MockDepositService } from 'src/mock-service/mock-deposit.service';
-import { MockWalletStorageService } from 'src/mock-service/mock-wallet-manager.service';
-import { CreateWalletService } from '../create-wallet/create-wallet.service';
-
-interface DepositPayload {
-  currency: string;
-  amount: number; // in cents
-  externalTransactionId?: string;
-}
 
 @Injectable()
 export class DepositService {
@@ -47,8 +38,8 @@ export class DepositService {
           sign,
         },
       });
-console.log('Body:', JSON.stringify(response.data, null, 2));
-      return response.data;
+      console.log('Body:', JSON.stringify(response.data, null, 2));
+        return response.data;
     } catch (error: any) {
       console.error('Deposit request failed:', error.response?.data || error.message);
       if (error) {

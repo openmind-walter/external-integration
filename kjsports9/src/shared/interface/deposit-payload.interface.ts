@@ -1,4 +1,5 @@
 interface DepositPayload {
-  amount: number;
   currency: string;
+  amount: number;
+  externalTransactionId?: string;
 }
