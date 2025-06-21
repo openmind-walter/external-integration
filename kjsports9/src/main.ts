@@ -8,7 +8,7 @@ async function bootstrap() {
     origin: '*',
   
   })
-  await app.listen(process.env.SERVER_PORT ?? 3000);
+  await app.listen(process.env.SERVER_PORT ?? 8080);
 
   console.log(`Application is running on: http://localhost:${process.env.SERVER_PORT }`);
 }
