@@ -33,16 +33,24 @@ export class UserSessionService {
 
   async createUserSession(validationPayload: ValidationPayload): Promise<any> {
     try {
+      console.log("user login validatio request sent")
       const userData = await this.validateUser(validationPayload);
+      console.log("user login validatio response recieved"+ JSON.stringify(userData))
+      console.log("user session creation request sent")
       const sessionData = await this.createSession(userData.USERID);
-
+      console.log("user session creation response recieved"+JSON.stringify(sessionData))
       if (userData.USER_BALANCE === 0) {
+        console.log("tripsy balance check for 0 balance user request sent")
         const shouldSkipDeposit = await this.checkTripsyBalance(userData.USERID);
+        console.log("tripsy balance check for 0 balance user response recieved"+JSON.stringify(shouldSkipDeposit) )
         if (shouldSkipDeposit) return this.buildSessionResponse(userData.USERID, sessionData);
       }
-
+      console.log("user deposit balance  request sent with this balance"+userData.USER_BALANCE)
       const deposit = await this.depositUserBalance(userData.USERID, userData.USER_BALANCE);
+      console.log("user deposit balance  response recieved"+ JSON.stringify(deposit))
+      console.log("user balance update on our db")
       await this.updateVendorBalance(userData.USERID, userData.USER_BALANCE, deposit.id, sessionData);
+      console.log("user update balance on our db finished")
 
       return this.buildSessionResponse(userData.USERID, sessionData);
     } catch (error: any) {
