@@ -55,7 +55,7 @@ export class UserSessionService {
       return this.buildSessionResponse(userData.USERID, sessionData);
     } catch (error: any) {
       if (error?.response) {
-        console.error("this is the error response recieved"+ error.response.data);
+        console.error("this is the error response recieved"+ JSON.stringify(error.response.data));
         throw new HttpException(error.response.data, error.response.status || 555);
       }
       console.error(error.message);
