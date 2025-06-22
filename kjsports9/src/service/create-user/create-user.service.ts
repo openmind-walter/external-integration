@@ -39,7 +39,7 @@ export class UserSessionService {
       console.log("user session creation request sent")
       const sessionData = await this.createSession(userData.USERID);
       console.log("user session creation response recieved"+JSON.stringify(sessionData))
-      if (userData.USER_BALANCE === 0) {
+      if (userData.USER_BALANCE == 0) {
         console.log("tripsy balance check for 0 balance user request sent")
         const shouldSkipDeposit = await this.checkTripsyBalance(userData.USERID);
         console.log("tripsy balance check for 0 balance user response recieved"+JSON.stringify(shouldSkipDeposit) )
@@ -108,7 +108,7 @@ export class UserSessionService {
   private async checkTripsyBalance(userId: string): Promise<boolean> {
     const tripsyBalance = await this.userBalanceService.getUserBalance(userId, 'PLAY');
     const currencyBalance = tripsyBalance.data.find(
-      (entry: any) => entry.attributes.currency === 'PLAY',
+      (entry: any) => entry.attributes.currency == 'PLAY',
     );
     const availableAmount = currencyBalance?.attributes?.available ?? 0;
     return availableAmount > 0;
@@ -145,7 +145,7 @@ export class UserSessionService {
       headers: { 'Content-Type': 'application/json' },
     });
 
-    if (data.status !== 'ok') {
+    if (data.status != 'ok') {
       throw new HttpException('Balance Not Updated', 555);
     }
   }
