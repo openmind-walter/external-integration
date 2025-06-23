@@ -77,34 +77,64 @@ export class UserSessionService {
     return data.result[0];
   }
 
+  // private async createSession(userId: string) {
+  //   const url = `${this.BASE_URL}/v2/app/users/${userId}/session`;
+  //   console.log("this is the session url"+url)
+  //   const signatureParams = {
+  //     userId,
+  //     authType: 'external',
+  //     currency: 'PLAY',
+  //     verified: 'true',
+  //   };
+
+  //   const payload = {
+  //     clientId: this.CLIENT_ID,
+  //     ...signatureParams,
+  //   };
+
+  //   const sign = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
+
+  //   const headers = {
+  //     'content-type': 'application/x-www-form-urlencoded',
+  //     accept: 'application/vnd.api+json',
+  //     sign,
+  //   };
+
+  //   const { data } = await axios.post(url, qs.stringify(payload), { headers });
+
+  //   return data?.data?.attributes;
+  // }
+
+
   private async createSession(userId: string) {
-    const url = `${this.BASE_URL}/v2/app/users/${userId}/session`;
-    console.log("this is the session url"+url)
-    const signatureParams = {
-      userId,
-      authType: 'external',
-      currency: 'PLAY',
-      verified: 'true',
-    };
+  const clientId = this.CLIENT_ID;
+  const signatureParams = {
+    userId,
+    authType: 'external',
+    currency: 'PLAY',
+  };
 
-    const payload = {
-      clientId: this.CLIENT_ID,
-      ...signatureParams,
-    };
+  const sign = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
 
-    const sign = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
+  const url = `${this.BASE_URL}/v2/app/users/${userId}/session?clientId=${clientId}`;
 
-    const headers = {
-      // 'content-type': 'application/x-www-form-urlencoded',
-      // accept: 'application/vnd.api+json',
-      sign,
-    };
+  const payload = qs.stringify({
+    clientId,
+    userId,
+    authType: 'external',
+    currency: 'PLAY',
+  });
 
-    const { data } = await axios.post(url, qs.stringify(payload), { headers });
+  const headers = {
+    'content-type': 'application/x-www-form-urlencoded',
+    accept: 'application/vnd.api+json',
+    sign,
+  };
 
-    return data?.data?.attributes;
-  }
+  const { data } = await axios.post(url, payload, { headers });
 
+  return data?.data?.attributes;
+}
   private async checkTripsyBalance(userId: string): Promise<boolean> {
     const tripsyBalance = await this.userBalanceService.getUserBalance(userId, 'PLAY');
     const currencyBalance = tripsyBalance.data.find(
