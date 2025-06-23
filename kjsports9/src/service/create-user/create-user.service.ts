@@ -79,7 +79,7 @@ export class UserSessionService {
 
   private async createSession(userId: string) {
     const url = `${this.BASE_URL}/v2/app/users/${userId}/session`;
-
+    console.log("this is the session url"+url)
     const signatureParams = {
       userId,
       authType: 'external',
@@ -95,8 +95,8 @@ export class UserSessionService {
     const sign = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
 
     const headers = {
-      'content-type': 'application/x-www-form-urlencoded',
-      accept: 'application/vnd.api+json',
+      // 'content-type': 'application/x-www-form-urlencoded',
+      // accept: 'application/vnd.api+json',
       sign,
     };
 
