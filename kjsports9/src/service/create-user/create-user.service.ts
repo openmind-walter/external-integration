@@ -6,6 +6,7 @@ import { SignatureService } from 'src/shared/service/signature.service';
 import {UpdateVendorTransactionDto, ValidationPayload} from 'src/shared/interface/validation-payload.interface';
 import { DepositService } from '../deposit/deposit.service';
 import { UserBalanceService } from '../user-balance/user-balance.service';
+import * as http from 'http';
 
 interface DepositPayload {
   amount: number;
@@ -107,34 +108,43 @@ export class UserSessionService {
 
 
   private async createSession(userId: string) {
-  const clientId = this.CLIENT_ID;
-  const signatureParams = {
-    userId,
-    authType: 'external',
-    currency: 'PLAY',
-  };
+    const clientId = this.CLIENT_ID;
+    const signatureParams = {
+      userId,
+      authType: 'external',
+      currency: 'PLAY',
+    };
 
-  const sign = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
+    const sign = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
 
-  const url = `${this.BASE_URL}/v2/app/users/${userId}/session?clientId=${clientId}`;
+    const url = `${this.BASE_URL}/v2/app/users/${userId}/session?clientId=${clientId}`;
+   
+    const params = qs.stringify({
+      clientId,
+      userId,
+      authType: 'external',
+      currency: 'PLAY',
+    });
 
-  const payload = qs.stringify({
-    clientId,
-    userId,
-    authType: 'external',
-    currency: 'PLAY',
-  });
+    const headers = {
+      'content-type': 'application/x-www-form-urlencoded',
+      accept: 'application/vnd.api+json',
+      sign
+    };
 
-  const headers = {
-    'content-type': 'application/x-www-form-urlencoded',
-    accept: 'application/vnd.api+json',
-    sign,
-  };
-
-  const { data } = await axios.post(url, payload, { headers });
-
-  return data?.data?.attributes;
-}
+    console.log('\n========== AXIOS REQUEST ==========');
+    console.log('URL:     ', url);
+    console.log('METHOD:  POST');
+    console.log('HEADERS: ', headers);
+    console.log('PARAM:    ', params);
+    console.log('===================================\n');
+    const { data } = await axios.get(url, {
+      params,
+      headers,
+    });
+    // const { data } = await axios.post(url, payload, { headers });
+    return data?.data?.attributes;
+  }
   private async checkTripsyBalance(userId: string): Promise<boolean> {
     const tripsyBalance = await this.userBalanceService.getUserBalance(userId, 'PLAY');
     const currencyBalance = tripsyBalance.data.find(
