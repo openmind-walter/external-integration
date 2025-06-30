@@ -110,18 +110,18 @@ export class UserSessionService {
   private async createSession(userId: string) {
     const clientId = this.CLIENT_ID;
     const signatureParams = {
-      userId,
+      userId:'au4J',
       authType: 'external',
       currency: 'PLAY',
     };
 
-    const sign = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
+    const sign = this.signatureService.getSignature(signatureParams, '9LceR0uzXWUNSzm1vM0IXPU8NOKph4');
 
-    const url = `${this.BASE_URL}/v2/app/users/${userId}/session?clientId=${clientId}`;
+    const url = `${this.BASE_URL}/v2/app/users/${userId}/session?clientId=M8ztdznZ8`;
    
-    const params = qs.stringify({
-      clientId,
-      userId,
+    const payload = qs.stringify({
+      clientId:'M8ztdznZ8',
+      userId:'au4J',
       authType: 'external',
       currency: 'PLAY',
     });
@@ -136,13 +136,13 @@ export class UserSessionService {
     console.log('URL:     ', url);
     console.log('METHOD:  POST');
     console.log('HEADERS: ', headers);
-    console.log('PARAM:    ', params);
+    console.log('BODY:    ', payload);
     console.log('===================================\n');
-    const { data } = await axios.get(url, {
-      params,
-      headers,
-    });
-    // const { data } = await axios.post(url, payload, { headers });
+    // const { data } = await axios.get(url, {
+    //   params,
+    //   headers,
+    // });
+    const { data } = await axios.post(url, payload, { headers });
     return data?.data?.attributes;
   }
   private async checkTripsyBalance(userId: string): Promise<boolean> {
