@@ -71,7 +71,7 @@ export class UserSessionService {
       headers: { 'Content-Type': 'application/json' },
     });
 
-    if (data.status !== 'ok') {
+    if (data.status !== 'ok' || data.result[0].CODE==555) {
       throw new HttpException('Unauthorized User', 403);
     }
 
