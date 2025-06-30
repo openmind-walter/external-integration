@@ -110,18 +110,18 @@ export class UserSessionService {
   private async createSession(userId: string) {
     const clientId = this.CLIENT_ID;
     const signatureParams = {
-      userId:'au4J',
+      userId,
       authType: 'external',
       currency: 'PLAY',
     };
 
-    const sign = this.signatureService.getSignature(signatureParams, '9LceR0uzXWUNSzm1vM0IXPU8NOKph4');
+    const sign = this.signatureService.getSignature(signatureParams, this.SECRET_KEY);
 
-    const url = `${this.BASE_URL}/v2/app/users/${userId}/session?clientId=M8ztdznZ8`;
+    const url = `${this.BASE_URL}/v2/app/users/${userId}/session?clientId=${clientId}`;
    
     const payload = qs.stringify({
-      clientId:'M8ztdznZ8',
-      userId:'au4J',
+      clientId,
+      userId,
       authType: 'external',
       currency: 'PLAY',
     });
@@ -138,10 +138,7 @@ export class UserSessionService {
     console.log('HEADERS: ', headers);
     console.log('BODY:    ', payload);
     console.log('===================================\n');
-    // const { data } = await axios.get(url, {
-    //   params,
-    //   headers,
-    // });
+
     const { data } = await axios.post(url, payload, { headers });
     return data?.data?.attributes;
   }
