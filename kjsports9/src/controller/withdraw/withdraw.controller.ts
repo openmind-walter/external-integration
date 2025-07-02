@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
   Post,
+  Body,
 } from '@nestjs/common';
 
 import { WithdrawService } from 'src/service/withdraw/withdraw.service';
@@ -29,5 +30,16 @@ export class WithdrawController {
     };
 
     return this.withdrawService.withdraw(payload);
+  }
+
+  @Post("/auto")
+  async withdrawOnTabClosed(@Body() body: WithdrawPayload) {
+    const { userId, sessionId } = body;
+    console.log(`request from closed tab recieved with sessionId ${sessionId} and userID ${userId}`)
+    if (!userId || !sessionId) {
+      throw new HttpException('Missing required parameters', HttpStatus.BAD_REQUEST);
+    }
+
+    return this.withdrawService.withdraw({ userId, sessionId });
   }
 }

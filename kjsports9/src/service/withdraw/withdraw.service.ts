@@ -29,7 +29,7 @@ export class WithdrawService {
   }
 
   async withdraw(payload: WithdrawPayload): Promise<any> {
-   
+   console.log("withdraw request recieved")
    const externalTransactionId=this.generateTransactionId()
     try {
       const balanceResponse = await this.userBalanceService.getUserBalance(payload.userId,'PLAY')
