@@ -32,6 +32,7 @@ export class WithdrawController {
     return this.withdrawService.withdraw(payload);
   }
 
+
   @Post("/auto")
   async withdrawOnTabClosed(@Body() body: WithdrawPayload) {
     const { userId, sessionId } = body;
