@@ -39,9 +39,10 @@ export class WithdrawService {
       const currencyBalance = balances.find(
         (entry: any) => entry.attributes.currency === 'PLAY',
       );
-
-      const availableAmount = currencyBalance?.attributes?.available ?? 0;
-       if (availableAmount === 0) {
+ 
+      const availableAmount = Number(currencyBalance?.attributes?.available.toFixed(2))?? 0;
+      console.log("this is the requested amount to be withdrawed"+availableAmount)
+      if (availableAmount === 0) {
       console.log(`Skipping withdraw for user ${payload.userId}: balance is zero.`);
       return {
         data: {
