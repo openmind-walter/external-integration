@@ -55,6 +55,15 @@ export class UserSessionService {
 
       return this.buildSessionResponse(userData.USERID, sessionData);
     } catch (error: any) {
+      if (error instanceof HttpException) {
+        const status = error.getStatus();
+        const response = error.getResponse();
+        const message = typeof response === 'string' ? response : (response as any)?.message || 'Unauthorized User';
+
+       throw new HttpException(message, status);
+
+      }
+     
       if (error?.response) {
         console.error("this is the error response recieved"+ JSON.stringify(error.response.data));
         throw new HttpException(error.response.data, error.response.status || 555);
@@ -65,18 +74,28 @@ export class UserSessionService {
   }
 
   private async validateUser(payload: ValidationPayload) {
+  try {
     const url = `${this.API_SERVER_URL}/v1/api/kjsports9/validate_user`;
 
     const { data } = await axios.post(url, payload, {
       headers: { 'Content-Type': 'application/json' },
     });
 
-    if (data.status !== 'ok' || data.result[0].CODE==555) {
-      throw new HttpException('Unauthorized User', 403);
+    if (data.status !== 'ok' || data.result[0].CODE === 555) {
+      throw new HttpException(data.result[0].MESSAGE || 'Unauthorized User', 403);
     }
 
     return data.result[0];
+  } catch (error: any) {
+    const message =
+      error?.response?.data?.result?.[0]?.MESSAGE ||
+      error?.message ||
+      'Internal Server Error';
+
+    throw new HttpException(message, error?.response?.status || 400);
   }
+}
+
 
   // private async createSession(userId: string) {
   //   const url = `${this.BASE_URL}/v2/app/users/${userId}/session`;
